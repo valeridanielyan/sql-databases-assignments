@@ -1,0 +1,78 @@
+TECHNICAL DOCUMENTATION
+ONLINE COURSE DATABASE
+
+Database Platform: Oracle Database 12c or later
+
+1. INTRODUCTION
+This document describes the design and implementation of a relational database for an online course platform. The database stores information about students, teachers, courses, and course enrollments. The solution demonstrates relational database design, primary keys, foreign keys, integrity constraints, SQL joins, aggregate functions, and a database view.
+
+2. SCOPE AND BUSINESS RULES
+The database supports the following business rules:
+- A student can enroll in many courses.
+- A course can have many students.
+- A teacher can teach many courses.
+- Each course is assigned to one teacher.
+- The many-to-many relationship between students and courses is implemented through the ENROLLMENTS table.
+- A student cannot be enrolled in the same course more than once.
+
+3. DATABASE TABLES
+
+3.1 STUDENTS
+Purpose: Stores student profile information.
+Columns:
+- STUDENT_ID (Primary Key)
+- FIRST_NAME
+- LAST_NAME
+- EMAIL
+- BIRTH_DATE
+
+3.2 TEACHERS
+Purpose: Stores teacher profile information.
+Columns:
+- TEACHER_ID (Primary Key)
+- FIRST_NAME
+- LAST_NAME
+- EMAIL
+
+3.3 COURSES
+Purpose: Stores course details, price, and assigned teacher.
+Columns:
+- COURSE_ID (Primary Key)
+- COURSE_NAME
+- DESCRIPTION
+- PRICE
+- TEACHER_ID (Foreign Key)
+
+3.4 ENROLLMENTS
+Purpose: Associates students with courses and records the enrollment date.
+Columns:
+- ENROLLMENT_ID (Primary Key)
+- STUDENT_ID (Foreign Key)
+- COURSE_ID (Foreign Key)
+- ENROLLMENT_DATE
+
+4. ENTITY RELATIONSHIPS
+- TEACHERS to COURSES: One-to-many. COURSES.TEACHER_ID references TEACHERS.TEACHER_ID.
+- STUDENTS to ENROLLMENTS: One-to-many. ENROLLMENTS.STUDENT_ID references STUDENTS.STUDENT_ID.
+- COURSES to ENROLLMENTS: One-to-many. ENROLLMENTS.COURSE_ID references COURSES.COURSE_ID.
+- STUDENTS to COURSES: Many-to-many, resolved through the ENROLLMENTS associative table.
+
+5. KEYS AND INTEGRITY CONSTRAINTS
+- Primary Keys: Every table has a primary key generated automatically by an Oracle IDENTITY column.
+- Unique Email Addresses: STUDENTS.EMAIL and TEACHERS.EMAIL are both NOT NULL and UNIQUE.
+- Required Course Name: COURSES.COURSE_NAME is NOT NULL.
+- Non-negative Course Price: COURSES.PRICE has a CHECK constraint requiring PRICE >= 0.
+- Teacher Relationship: COURSES.TEACHER_ID is a NOT NULL foreign key referencing TEACHERS.
+- Enrollment Relationships: ENROLLMENTS.STUDENT_ID and ENROLLMENTS.COURSE_ID are NOT NULL foreign keys.
+- Duplicate Enrollment Prevention: UNIQUE (STUDENT_ID, COURSE_ID) prevents a student from enrolling in the same course twice.
+
+6. SAMPLE DATA
+The SQL script inserts the sample records required by the assignment:
+- 5 students
+- 3 teachers
+- 4 courses
+- 8 enrollments
+
+The sample INSERT statements rely on generated identity values beginning at 1 in a clean schema. Course records reference teacher IDs 1-3, and enrollment records reference the inserted student and course IDs. Run this script in a new schema or ensure the target tables and identity generators are in their initial state.
+
+
